@@ -1,13 +1,4 @@
-"""Train and test on one dataset, split by user: each of the six DAGHAR datasets (KuHar, MotionSense, RealWorld_thigh,
-RealWorld_waist, UCI, WISDM) with DAGHAR's own train / validation / test users (3 s windows at 20 Hz, accelerometer +
-gyroscope, gravity removed, 6 classes). --rates also tests on copies of the test windows decimated to 10 / 5 / 2 / 1 Hz
-and interpolated back to 20 Hz (cross_dataset.degrade); those runs are stored under the variant <dataset>-rates.
-
-Neural models: the same budget for every model and dataset, whatever its size: 5000 steps of batch 256 (drawn with
-replacement), Adam 1e-3 (CNN 5e-4), no augmentation; every 100 steps the validation accuracy is checked and the best
-weights are kept and scored on the test users (a fixed number of epochs under-trained the end-to-end models on the
-small datasets). The FIN is pretrained on every single axis of the training windows.
-"""
+"""Within-dataset subject-split protocol on DAGHAR."""
 import numpy as np
 
 from data_processing import daghar

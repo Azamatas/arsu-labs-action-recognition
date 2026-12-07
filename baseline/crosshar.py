@@ -1,17 +1,4 @@
-"""CrossHAR (Hong et al., IMWUT 8(2) 2024), run with the authors' code (pretrained/code/CrossHAR, not in git).
-
-Recipe as in their repository, on our windows (6 x 60 at 20 Hz; their default is 6 x 120):
-  1. augmentation by permuting the three axes (channel_aug: 6 copies of every unlabelled training window);
-  2. two views per window, a weak one (scaling) and a strong one (permutation + jitter), instance-normalised;
-  3. self-supervised pretraining of their 1-layer transformer encoder (hidden 72): masked reconstruction (span
-     masking, 15 %) alone for the first half, then 6 x reconstruction + NT-Xent contrastive loss on the two views;
-  4. frozen encoder, per-time-step embeddings (60 x 72) of instance-normalised windows;
-  5. their transformer classifier (hidden 100, 1 layer, 4 heads) trained on the embeddings.
-The paper trains 1600 epochs on small datasets (about 32k steps of batch 512 on UCI); we give the same 32k steps
-(PRETRAIN_STEPS, half of them reconstruction only), batch 512, Adam 1e-3, on the unlabelled training windows of the
-protocol. Pretraining takes ~25 min on a laptop GPU, so it runs once per training set (seed PRETRAIN_SEED) and is
-shared by the seeds of the classifier; the encoder is cached in pretrained/crosshar/.
-"""
+"""CrossHAR baseline (Hong et al. 2024): self-supervised pretraining and classifier."""
 import hashlib
 import os
 import sys

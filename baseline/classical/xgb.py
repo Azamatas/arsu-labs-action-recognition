@@ -1,4 +1,4 @@
-"""XGBoost, 100 trees, unscaled features."""
+"""XGBoost baseline."""
 from xgboost import XGBClassifier
 
 SHUFFLE = True

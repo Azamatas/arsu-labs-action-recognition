@@ -1,8 +1,4 @@
-"""Data scarcity: test accuracy on the unseen users after every epoch, mean +- s.d. over the seeds.
-
-    python figures/scarcity.py                     # figures/out/scarcity.eps
-    python figures/scarcity.py --models bifin-w64-k61-e64-h128-acc40 cnn_ignatov-acc40 --png DIR
-"""
+"""Data-scarcity accuracy curves."""
 import os
 import sys
 

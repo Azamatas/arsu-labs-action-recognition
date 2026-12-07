@@ -1,17 +1,4 @@
-"""Cross-placement generalisation: train on sensors worn at some body positions, test on another position, on new
-people (data_processing.placement: RealWorld, Shoaib, DSADS, PAMAP2, MHEALTH; 3 s at 20 Hz, accelerometer with
-gravity + gyroscope, each dataset with its own classes).
-
-  --mode matrix  one model per training placement A; tested on every placement B (B = A is the within-placement
-                 score). Variant <dataset>-<A>.
-  --mode lopo    leave one placement out: trained on all the other placements, tested on the held-out one.
-                 Variant <dataset>-lopo-<B>.
-
-Subjects are split once per dataset (sorted ids): the last 30 % test, the 15 % before them validation, the rest
-training; the same people at every placement, so the placements differ only by where the sensor is worn. Training
-recipe as protocols.subject_split (5000 steps of batch 256, best validation weights), validation on the training
-placements' validation people.
-"""
+"""Cross-placement protocol."""
 import numpy as np
 
 from data_processing import placement as data_placement

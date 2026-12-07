@@ -1,5 +1,4 @@
-"""Shared look of the paper figures and helpers to read results/. Figures are saved as EPS in figures/out/ (transparent
-background); --png DIR writes a preview as well."""
+"""Shared figure style and result readers."""
 import glob
 import os
 

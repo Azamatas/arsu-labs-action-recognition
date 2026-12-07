@@ -1,10 +1,4 @@
-"""Within-dataset protocol (10 s windows at 20 Hz, accelerometer, no augmentation):
-
-  wisdm        train on WISDM users 1-26, test on users 27-36 (Ignatov's split)
-  motionsense  train on MotionSense users 1-17, test on users 18-24
-
-Neural models as in the cross-dataset protocol: 60 epochs, batch 256, Adam 1e-3 (CNN 5e-4), last epoch.
-"""
+"""Within-dataset protocol (WISDM, MotionSense)."""
 from data_processing import motionsense, wisdm
 from data_processing.activities import PAPER
 

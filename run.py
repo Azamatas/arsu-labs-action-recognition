@@ -1,20 +1,4 @@
-"""Run one model in one protocol for some seeds; results go to results/<protocol>/<variant>/<model id>/seed<s>.json.
-
-    python run.py cross_dataset --model bifin --seeds 42 0 1 2 3
-    python run.py cross_dataset --model bifin --random-init --seeds 42           # FIN trained with the head
-    python run.py cross_dataset --model cnn_ignatov --direction m2w --rates --seeds 42
-    python run.py daghar_lodo --model bitfin --features acc7 --seeds 0 1 2
-    python run.py daghar_lodo --model bitfin --pooling mean --targets UCI WISDM
-    python run.py scarcity --model bifin --features none --users 7 --seeds 0 1 2 3 4
-    python run.py within_dataset --model knn --features raw_y --dataset wisdm
-
-Models: bifin (the paper's: 64 filters, kernel 61, head 128), bitfin (circular, 32 filters, kernel 31, head 64),
-tinyhar, tinierhar, cnn_ignatov, features_only (control: the statistical features into the bitfin head, no FIN),
-and the classical knn, logreg, random_forest, xgb. Size options (--width ...)
-override the bifin / bitfin preset. --features: a statistical set for bifin / bitfin / features_only (acc40, acc10, acc7,
-acc4, inv7, none, acc7_gyro7, acc10_gyro10), acc40 or imitated9 for cnn_ignatov, raw_y / statistical / temporal for the classical
-models. Existing results are skipped unless --force.
-"""
+"""Run a model in a protocol for given seeds."""
 import argparse
 import os
 

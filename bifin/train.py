@@ -1,9 +1,4 @@
-"""Training loops shared by every protocol and model.
-
-Models take a tuple of input tensors (e.g. (x, stats) for the FIN classifier, (x,) for TinyHAR) and return logits.
-A model may define penalty() -> scalar added to the loss (L2 of the Ignatov CNN). Adam uses eps = 1e-7 as Keras did.
-All training data is moved to the GPU once; batches are drawn with a numpy generator seeded per run.
-"""
+"""Training loops."""
 import time
 
 import numpy as np

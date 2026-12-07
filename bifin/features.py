@@ -1,16 +1,4 @@
-"""Statistical features fed to the head next to the FIN embeddings.
-
-per 3-axis sensor, column order:
-    0-2 mean, 3-5 standard deviation, 6-8 mean absolute deviation (x, y, z), 9 mean magnitude,
-    10-39 normalised 10-bin histograms of x, y and z over each window's own range.
-
-Sets ending in _trend add, per accelerometer axis, the mean of the window's second half minus the mean of its first:
-the only features that see the order of time (the FIN embedding and the statistics above do not), e.g. which
-posture a transition starts from.
-
-inv7 (invariant7): seven accelerometer features that no rotation of the phone changes, for datasets that hold the
-phone differently.
-"""
+"""Statistical features fed to the classifier head."""
 import numpy as np
 
 COLUMNS = {40: list(range(40)), 10: list(range(10)), 7: [0, 1, 2, 3, 4, 5, 9], 4: [0, 1, 2, 9], 0: []}

@@ -1,8 +1,4 @@
-"""Shared by the protocols: scores, result files, and training one neural model on fixed train / test sets.
-
-Every run writes results/<protocol>/<variant>/<model id>/seed<s>.json (configuration, scores per test set, cost,
-training details) and a .npz next to it (predictions, truths and accuracy curves).
-"""
+"""Scoring, result files and the shared training routine."""
 import json
 import os
 import time

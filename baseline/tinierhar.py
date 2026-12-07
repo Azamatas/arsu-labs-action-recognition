@@ -1,14 +1,4 @@
-"""TinierHAR (Bian, Liu, Fortes Rey, Geissler, Lukowicz, "TinierHAR: Towards Ultra-Lightweight Deep Learning Models for
-Efficient Human Activity Recognition on Edge Devices", arXiv 2507.07949, 2025).
-
-  * input (batch, channels C, time T), treated as a 1 x T x C image
-  * 2 + 4 residual blocks; each: depthwise convolution 5 x 1 along time (groups = input maps), pointwise 1 x 1,
-    BatchNorm, ReLU, and in the first two blocks max pooling 2 x 1 along time; maps 1 -> M -> 2M -> 2M (x 4);
-    shortcut: identity, or 1 x 1 convolution + BatchNorm when the maps change, pooled like the block
-  * per time step the 2M maps of all C channels are flattened, dropout 0.3, bidirectional GRU with N units
-  * temporal aggregation: softmax attention over time (one linear score per step), weighted sum
-  * linear classifier
-"""
+"""TinierHAR model (Bian et al. 2025)."""
 import torch
 import torch.nn as nn
 

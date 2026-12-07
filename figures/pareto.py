@@ -1,9 +1,4 @@
-"""DAGHAR accuracy vs. cost per model family: x = MFLOPs per 6 x 60 window (log, reversed: cheaper to the right),
-marker area grows with the number of parameters, the points of one family joined by a dashed line, each family named
-in a coloured box. Mean target accuracy over the six targets (mean over seeds first).
-
-    python figures/pareto.py           # figures/out/pareto.eps
-"""
+"""Accuracy vs. cost plot."""
 import os
 import sys
 

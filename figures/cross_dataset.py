@@ -1,8 +1,4 @@
-"""Cross-dataset figures for one direction: test accuracy on the other dataset after every epoch (mean +- s.d. over the
-seeds) and confusion matrices (counts pooled over the seeds).
-
-    python figures/cross_dataset.py m2w            # figures/out/m2w_curves.eps, m2w_confusion.eps
-"""
+"""Cross-dataset accuracy curves and confusion matrices."""
 import os
 import sys
 

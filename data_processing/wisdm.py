@@ -1,7 +1,4 @@
-"""WISDM v1.1 (Kwapisz et al. 2011): 36 users, phone in the front pocket, accelerometer at 20 Hz, m/s^2.
-
-Windows of 200 samples (10 s) with a step of 100, cut inside every unbroken run of one user doing one activity.
-"""
+"""WISDM v1.1 loader and windowing."""
 import io
 import os
 

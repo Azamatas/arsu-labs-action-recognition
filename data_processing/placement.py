@@ -1,26 +1,4 @@
-"""Multi-placement datasets: the same people recorded with inertial sensors on several body positions at once, for
-cross-placement experiments (protocols.placement). Every placement has an accelerometer (m/s^2, gravity kept) and a
-gyroscope (rad/s); windows are cut as in DAGHAR: 3 s at 20 Hz (6 x 60), not overlapping, per subject, activity and
-contiguous recording.
-
-    x, y, subject = read("shoaib", "belt")      # x (n, 6, 60) float32, y (n,), subject (n,)
-    CLASSES["shoaib"], PLACEMENTS["shoaib"]
-
-Sources (datasets/<folder>/SOURCE.txt):
-  realworld  RealWorld 2016 (Sztyler & Stuckenschmidt): 15 subjects, 7 phones/watch (chest, forearm, head, shin,
-             thigh, upper arm, waist), ~50 Hz with irregular timestamps; accelerometer and gyroscope are logged
-             separately and aligned here on a common time grid. 8 activities.
-  shoaib     Shoaib et al. 2014: 10 subjects, 5 phones (left and right trouser pocket, wrist, upper arm, belt), 50 Hz,
-             7 activities.
-  dsads      Daily and Sports Activities (Altun & Barshan): 8 subjects, 5 IMUs (torso, right and left arm, right and
-             left leg), 25 Hz, 19 activities; the sixty 5 s segments of a recording are consecutive and are joined.
-  pamap2     PAMAP2 protocol (Reiss & Stricker): 9 subjects, 3 IMUs (hand, chest, ankle), 100 Hz, the 12 protocol
-             activities; the +-16 g accelerometer is used; wireless drop-outs up to 1 s are interpolated, longer
-             ones split the recording.
-  mhealth    MHEALTH (Banos et al.): 10 subjects, 2 IMUs with a gyroscope (left ankle, right lower arm; the chest unit
-             has no gyroscope), 50 Hz, 12 activities. The readme says deg/s, but the values match rad/s (mean
-             |rate| ~0.5 over all activities, as in the other datasets), so they are used as they are.
-"""
+"""Multi-placement datasets loader (RealWorld, Shoaib, DSADS, PAMAP2, MHEALTH)."""
 import glob
 import io
 import os

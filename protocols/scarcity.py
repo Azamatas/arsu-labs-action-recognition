@@ -1,14 +1,4 @@
-"""Data-scarcity protocol: few labelled WISDM users (10 s windows at 20 Hz, accelerometer).
-
-For each seed, N users (default 7) are drawn for training and 2 for validation from the 35 WISDM users other than
-user 30 (np.random.default_rng(seed).choice, as in the paper); the remaining users are the test set. 150 epochs,
-batch 256, no augmentation; scored after the last epoch and at the epoch with the best validation accuracy; test
-accuracy recorded after every epoch.
-
-A pretrained FIN is pretrained on the training users' single axes plus 30,000 warped copies of them (sped up or
-slowed down, maybe flipped or reversed, plus noise); a pretrained FIN WITHOUT statistical features on the warped
-copies only, as in the paper.
-"""
+"""Data-scarcity protocol (few labelled WISDM users)."""
 import numpy as np
 
 from data_processing import wisdm

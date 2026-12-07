@@ -1,7 +1,4 @@
-"""ResNet for time series classification (Wang, Yan & Oates 2017), the strongest plain supervised baseline in the
-review of Ismail Fawaz et al. (2019): three residual blocks of three convolutions (kernels 8, 5, 3) with batch norm
-and ReLU, 64 / 128 / 128 filters, global average pooling over time, softmax. Trained from scratch, all parameters.
-"""
+"""ResNet for time-series classification (Wang et al. 2017)."""
 import torch.nn as nn
 
 

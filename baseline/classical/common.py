@@ -1,10 +1,4 @@
-"""Shared part of the classical baselines: input features, standardisation, fit and predict.
-
-Feature sets (computed on (n, 3, T) accelerometer windows):
-  raw_y        the raw y axis of each window (Ignatov's 1-NN baseline)
-  statistical  Ignatov's 40 statistical features
-  temporal     the 33 temporal features (11 per axis, bifin.targets.TEMPORAL)
-"""
+"""Features, scaling, fit and predict shared by the classical baselines."""
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 

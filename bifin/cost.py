@@ -1,8 +1,4 @@
-"""Parameters and FLOPs (2 per multiply-add) of one window, for the convolutional and the spectral form.
-
-Statistical features are counted roughly: about 4 operations per sample and axis for the 7- and 10-feature sets
-(sums for the mean, squares for the standard deviation, the magnitude), 8 for the 40 (adds the histograms).
-"""
+"""Parameter and FLOP counts."""
 import numpy as np
 
 from . import features

@@ -1,7 +1,4 @@
-"""Collect every result in results/ into RESULTS.md: mean +- s.d. over seeds (s.d. with ddof 1; '-' for one seed).
-
-    python tables.py
-"""
+"""Collect results into RESULTS.md."""
 import glob
 import json
 import os

@@ -1,5 +1,4 @@
-"""A trained FIN classifier as one module from the raw window to the logits, for phones (TFLite / QNN).
-"""
+"""Export of a trained FIN classifier for on-device inference."""
 import copy
 
 import torch

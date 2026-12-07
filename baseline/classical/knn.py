@@ -1,4 +1,4 @@
-"""1-nearest neighbour, Manhattan distance; features standardised except the raw signal (as Ignatov's 1-NN)."""
+"""1-nearest-neighbour baseline (Manhattan distance)."""
 from sklearn.neighbors import KNeighborsClassifier
 
 SHUFFLE = True

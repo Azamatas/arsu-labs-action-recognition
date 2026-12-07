@@ -1,7 +1,4 @@
-"""DAGHAR standardized view (Napoli & Borin): six smartphone datasets harmonised to 20 Hz, m/s^2, gravity removed,
-3 s windows (60 samples), accelerometer and gyroscope, labels in the DAGHAR standard activity code
-(activities.DAGHAR), each dataset split into train / validation / test by user.
-"""
+"""DAGHAR standardized view loader."""
 import os
 
 import numpy as np

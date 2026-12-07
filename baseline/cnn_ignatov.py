@@ -1,12 +1,4 @@
-"""CNN + statistical features of Ignatov (2018), the neural baseline of the paper, in PyTorch.
-
-Conv1D 196 filters, kernel 12, 'same', ReLU -> max pooling 4 -> flatten, concatenated with the statistical
-features -> Dense 1024 ReLU (L2 5e-4 / 2 / 200 per window, as his summed loss over batches of 200) -> dropout 0.85
-(his keep_prob 0.15) -> Dense. Weights truncated normal (s.d. 0.01), biases 0.01. Trained with Adam 5e-4.
-
-Input: each window centred per axis and then reshaped (n, 3, T) -> (n, T, 3) WITHOUT transposing, exactly as the
-paper's Keras code did (it mixes axes and time steps; kept so that the baseline is the one we reported).
-"""
+"""CNN with statistical features (Ignatov 2018)."""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

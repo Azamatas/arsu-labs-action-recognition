@@ -1,6 +1,4 @@
-"""Temporal features of single-axis windows. Three of them (IMITATED) are the targets the FIN is pretrained to imitate;
-all eleven (TEMPORAL) are the "33 temporal features" (11 per axis) of the classical baselines.
-"""
+"""Temporal features used as FIN imitation targets."""
 import numpy as np
 
 FS = 20.0

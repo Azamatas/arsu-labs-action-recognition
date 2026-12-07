@@ -1,13 +1,4 @@
-"""DAGHAR leave-one-dataset-out protocol (Napoli & Borin, ESANN 2026): 3 s windows at 20 Hz, accelerometer +
-gyroscope (6 x 60), six domains.
-
-For every target domain: train on the train + validation splits of the five other domains, select the model on their
-test splits, report accuracy on all splits of the target. Domain-balanced batches of 60 (12 per source), 5000 steps,
-Adam; every 100 steps the accuracy on the source test splits is checked and the best weights kept. With several
-learning rates (--lrs) the one with the better source accuracy is kept; lr 1e-3 won in all 96 folds we ran with
-1e-3 and 1e-4, so it is the default. Statistical features and input statistics come from all source training windows;
-the FIN is pretrained on all their single axes (accelerometer and gyroscope).
-"""
+"""DAGHAR leave-one-dataset-out protocol."""
 import numpy as np
 
 from data_processing import daghar

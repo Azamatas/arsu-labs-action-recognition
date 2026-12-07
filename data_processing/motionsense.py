@@ -1,8 +1,4 @@
-"""MotionSense (Malekzadeh et al. 2019): 24 users, iPhone in the front pocket, 50 Hz, accelerometer in g.
-
-Converted to m/s^2, resampled to 20 Hz (polyphase 2/5), clipped to +-19.6 m/s^2 (the range of WISDM), and cut into
-windows of 200 samples with a step of 100 inside every recording.
-"""
+"""MotionSense loader and windowing."""
 import glob
 import os
 import re

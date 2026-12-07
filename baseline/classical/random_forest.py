@@ -1,4 +1,4 @@
-"""Random forest, 100 trees, unscaled features."""
+"""Random forest baseline."""
 from sklearn.ensemble import RandomForestClassifier
 
 SHUFFLE = False  # the seed already drives the forest

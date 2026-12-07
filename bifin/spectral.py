@@ -1,14 +1,4 @@
-"""The circular FIN as one linear map of the power spectrum (Parseval).
-
-For a z-scored axis z of length T and circular convolutions, m_k = mean_t (a_k * z)_t (b_k * z)_t = sum_f G_k(f) P(f),
-with P(f) = |Z(f)|^2 over the T // 2 + 1 one-sided frequencies and G_k(f) = Re(H_ak(f) conj H_bk(f)) w_f / T^2
-(H = frequency response of the kernel, w_f = 1 at 0 and Nyquist, 2 elsewhere). Hence
-
-    emb = ReLU(P L + c),  L = G^T W  of size (T // 2 + 1) x emb,
-
-and the trained FIN runs as one real FFT and one matrix per axis. Exact for circular convolutions; for zero padding it
-is an approximation.
-"""
+"""Circular FIN as a linear map of the power spectrum."""
 import numpy as np
 
 

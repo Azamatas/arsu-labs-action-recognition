@@ -1,16 +1,4 @@
-"""What does the pretrained FIN look at? With circular convolutions the FIN is exactly emb = ReLU(P L + c), P = power
-spectrum of the z-scored axis (bifin/spectral.py), so every embedding unit is one learned weighting of the frequencies,
-a column of L. The paper's FIN (64 filters, kernel 61, 10 s windows at 20 Hz, circular) is pretrained on the WISDM
-training users 1-26 (cross-dataset protocol, without the flipped copies: a flip does not change a power spectrum):
-
-  (a) mean power spectrum of each activity (training windows, all three axes)
-  (b) the weights of the units that are ever active, each scaled to max |weight| = 1, sorted by the frequency of
-      their largest weight
-  (c) mean activation of each unit per activity (each unit scaled to its maximum), units in the order of (b)
-
-    python figures/spectral_filters.py           # figures/out/spectral_filters.eps (+ .npz with the numbers)
-    python figures/spectral_filters.py --plot    # redraw from the .npz
-"""
+"""Spectral view of the pretrained FIN filters."""
 import os
 import sys
 

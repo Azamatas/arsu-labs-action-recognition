@@ -1,4 +1,4 @@
-"""Model configuration. Every size of the model is a field here; nothing is set by changing module globals."""
+"""Model configuration and presets."""
 from dataclasses import asdict, dataclass, replace
 
 

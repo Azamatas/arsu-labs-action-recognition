@@ -1,13 +1,4 @@
-"""Cross-dataset protocol of the paper (10 s windows at 20 Hz, accelerometer).
-
-  w2m  train on WISDM users 1-26; test on all 24 MotionSense users and on WISDM users 27-36
-  m2w  train on MotionSense users 1-18; test on all 36 WISDM users and on MotionSense users 19-24
-
-Every training window is used twice, as recorded and rotated 180 degrees about y (x and z change sign). Neural
-models: 60 epochs, batch 256, Adam 1e-3 (the Ignatov CNN 5e-4), scored after the last epoch, test accuracy recorded
-after every epoch. --rates also tests on copies of the test windows decimated to 10 / 5 / 2 / 1 Hz (polyphase, with
-the anti-alias low-pass) and interpolated back to 20 Hz, as a device sampling slower would see them.
-"""
+"""Cross-dataset protocol (WISDM <-> MotionSense)."""
 import numpy as np
 from scipy.signal import resample_poly
 

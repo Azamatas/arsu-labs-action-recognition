@@ -1,14 +1,4 @@
-"""FIN and the classifier built on it (PyTorch).
-
-FIN, for one axis x of length T:
-    z = (x - mean x) / (std x + 1e-6)                       per-window z-score
-    m_k = mean_t (a_k * z)_t (b_k * z)_t,  k = 1..width     two linear convolutions, product, time mean
-    emb = ReLU(W m + c)                                     dense layer
-and, during pretraining only, a linear layer emb -> the 3 imitation targets.
-
-Convolutions are cross-correlations aligned as Keras 'same' (left padding (K - 1) // 2), zero-padded or circular.
-Initialisation is Glorot-uniform with zero biases, as in the Keras implementation of the paper.
-"""
+"""FIN and the classifier built on it."""
 import numpy as np
 import torch
 import torch.nn as nn

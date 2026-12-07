@@ -1,4 +1,4 @@
-"""Windows are cut once and kept in data_processing/cache/<name>.npz (not in git); delete a file to rebuild it."""
+"""On-disk cache of cut windows."""
 import os
 
 import numpy as np

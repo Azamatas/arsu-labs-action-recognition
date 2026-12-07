@@ -1,9 +1,4 @@
-"""The code still computes exactly what the paper's code did: windows, temporal (imitation) features and the 40
-statistical features are checked against SHA-256 fingerprints taken from the original implementation (identical
-arrays, 2026-11-24); plus the spectral form of the circular FIN and the parameter counts.
-
-    python tests/test_equivalence.py
-"""
+"""Checks that the code reproduces the paper's original implementation."""
 import hashlib
 import os
 import sys

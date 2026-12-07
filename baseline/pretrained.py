@@ -1,25 +1,4 @@
-"""Large pretrained encoders used as frozen feature extractors (the counterpart of our frozen FIN).
-
-    enc = ENCODERS["unimts"]()
-    emb = enc.embed(x)        # (n, C, T) windows at 20 Hz in m/s^2 and rad/s -> (n, d) float32, cached on disk
-
-Weights live in pretrained/<name>/ and the authors' code in pretrained/code/ (both downloaded, not in git; see
-SOURCE.txt in each folder). Checkpoints are loaded with weights_only=True.
-
-UniMTS (Zhang et al., NeurIPS 2024): spatio-temporal graph network over 22 body joints, pretrained on motion time
-series synthesised from skeletons; the released checkpoint uses the accelerometer only (3 inputs per joint) and
-10 s at 20 Hz. As in the authors' code, shorter windows are wrap-padded to 200 samples. The phone's position is not
-given to the model per dataset, so the accelerometer is placed on the joints of both thighs and the lower spine
-(1, 5, 9: trouser pocket or waist), the placements the authors use for phone datasets.
-
-SSL-Wearables / harnet5 (Yuan et al., npj Digital Medicine 2024): ResNet pretrained self-supervised (multi-task) on
-~700k person-days of UK Biobank wrist accelerometry, 5 s windows at 30 Hz in g. The accelerometer is resampled from
-20 to 30 Hz (polyphase 3/2), converted to g and wrap-padded to 150 samples; embedding = its 512 pooled features.
-
-Chronos-Bolt (Ansari et al. 2024; small 48M, base 205M parameters): T5 encoder of a forecasting foundation model for
-univariate series. Every channel (accelerometer and gyroscope) is embedded on its own; the encoder outputs (patches
-and the [REG] token) are averaged and the six channel vectors concatenated.
-"""
+"""Frozen pretrained encoders (UniMTS, SSL-Wearables, Chronos-Bolt) as feature extractors."""
 import hashlib
 import os
 import sys

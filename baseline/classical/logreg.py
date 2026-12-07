@@ -1,4 +1,4 @@
-"""Logistic regression on standardised features."""
+"""Logistic regression baseline."""
 from sklearn.linear_model import LogisticRegression
 
 SHUFFLE = True

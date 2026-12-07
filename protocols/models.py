@@ -1,13 +1,4 @@
-"""How each model is prepared for a protocol: input preprocessing, construction, FIN pretraining, learning rate.
-
-    spec = make("bitfin", features="acc7")         # or bifin, tinyhar, tinierhar, cnn_ignatov, knn, logreg, ...
-    spec.setup(xtr, ctx)                            # statistics of the training windows
-    model = spec.build(channels, length, n_classes, ctx, seed)   # pretrains and freezes the FIN if configured
-    spec.inputs(x)                                  # tuple of arrays the model takes
-
-Neural specs return torch modules trained by bifin.train; classical specs (spec.classical = True) are fitted by the
-protocol with baseline.classical.common.fit_predict.
-"""
+"""Model specs: preprocessing, construction and FIN pretraining per model."""
 import hashlib
 from dataclasses import dataclass, field
 from typing import Callable
@@ -54,7 +45,8 @@ class FINSpec:
         return x  # unchanged without window_norm, so earlier configurations pretrain exactly as before
 
     def inputs(self, x):
-        return self.fin_input(x).astype(np.float32), self.std(features.compute(x, self.cfg.features))  # features of the raw window
+        # features come from the raw window
+        return self.fin_input(x).astype(np.float32), self.std(features.compute(x, self.cfg.features))
 
     def build(self, channels, length, n_classes, ctx, seed, xtr=None):
         train.seed_all(seed)

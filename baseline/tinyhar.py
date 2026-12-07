@@ -1,16 +1,4 @@
-"""TinyHAR (Zhou et al., "TinyHAR: A Lightweight Deep Learning Model Designed for Human Activity Recognition",
-ISWC 2022, doi:10.1145/3544794.3558467).
-
-Re-implemented in PyTorch from the paper and the authors' code (github.com/teco-kit/ISWC22-HAR, models/TinyHAR.py,
-configs/model.yaml; the repository has no licence, so nothing is copied). Configuration of the paper:
-  * filter_num F = 20; 4 per-channel convolutions, kernel 5 along time, stride 2 on the 2nd and 4th, ReLU + BatchNorm
-  * cross-channel interaction: one transformer block over the sensor channels at every time step
-    (4 heads x 16, pre-norm, feed-forward 16 with GELU), dropout 0.1
-  * cross-channel fusion: FC from C * F to 2F (ReLU); temporal interaction: one LSTM layer (2F)
-  * temporal aggregation "tnaive": tanh attention over time, context added to the last step with a learnable gamma
-  * linear classifier
-Input: the raw signal standardised per channel with the training statistics (as the authors' pipeline does).
-"""
+"""TinyHAR model (Zhou et al. 2022)."""
 import torch
 import torch.nn as nn
 
