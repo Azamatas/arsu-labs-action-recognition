@@ -1,0 +1,158 @@
+"""CrossHAR (Hong et al., IMWUT 8(2) 2024), run with the authors' code (pretrained/code/CrossHAR, not in git).
+
+Recipe as in their repository, on our windows (6 x 60 at 20 Hz; their default is 6 x 120):
+  1. augmentation by permuting the three axes (channel_aug: 6 copies of every unlabelled training window);
+  2. two views per window, a weak one (scaling) and a strong one (permutation + jitter), instance-normalised;
+  3. self-supervised pretraining of their 1-layer transformer encoder (hidden 72): masked reconstruction (span
+     masking, 15 %) alone for the first half, then 6 x reconstruction + NT-Xent contrastive loss on the two views;
+  4. frozen encoder, per-time-step embeddings (60 x 72) of instance-normalised windows;
+  5. their transformer classifier (hidden 100, 1 layer, 4 heads) trained on the embeddings.
+The paper trains 1600 epochs on small datasets (about 32k steps of batch 512 on UCI); we give the same 32k steps
+(PRETRAIN_STEPS, half of them reconstruction only), batch 512, Adam 1e-3, on the unlabelled training windows of the
+protocol. Pretraining takes ~25 min on a laptop GPU, so it runs once per training set (seed PRETRAIN_SEED) and is
+shared by the seeds of the classifier; the encoder is cached in pretrained/crosshar/.
+"""
+import hashlib
+import os
+import sys
+import types
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CODE = os.path.join(ROOT, "pretrained", "code", "CrossHAR", "CrossHAR-main")
+CACHE = os.path.join(ROOT, "pretrained", "crosshar")
+DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+PRETRAIN_STEPS, BATCH, LR, POOL, PRETRAIN_SEED = 32000, 512, 1e-3, 20000, 0
+LAMBDA_MLM, LAMBDA_CL = 6, 1  # their Trainer
+
+
+def _import():
+    """The authors' modules. transforms3d is imported by their utils but only used by an augmentation we don't run."""
+    if CODE not in sys.path:
+        sys.path.insert(0, CODE)
+    if "transforms3d" not in sys.modules:
+        t3d, ax = types.ModuleType("transforms3d"), types.ModuleType("transforms3d.axangles")
+        ax.axangle2mat = None
+        t3d.axangles = ax
+        sys.modules.update({"transforms3d": t3d, "transforms3d.axangles": ax})
+    import augmentations
+    import config
+    import loss
+    import models
+    import utils
+    from Contrastive import Contrastive
+
+    def permutation(x, max_segments=5, seg_mode="random"):
+        """Their augmentations.permutation, identical, except that the segments are permuted by index: NumPy >= 1.24
+        refuses np.random.permutation on a list of unequal arrays."""
+        orig_steps = np.arange(x.shape[2])
+        num_segs = np.random.randint(1, max_segments, size=(x.shape[0]))
+        ret = np.zeros_like(x)
+        for i, pat in enumerate(x):
+            if num_segs[i] > 1:
+                split_points = np.random.choice(x.shape[2] - 2, num_segs[i] - 1, replace=False)
+                split_points.sort()
+                splits = np.split(orig_steps, split_points)
+                warp = np.concatenate([splits[j] for j in np.random.permutation(len(splits))]).ravel()
+                ret[i] = pat[:, warp]
+            else:
+                ret[i] = pat
+        return ret
+
+    augmentations.permutation = permutation
+    return types.SimpleNamespace(aug=augmentations, cfg=config, loss=loss, models=models, utils=utils,
+                                 Contrastive=Contrastive)
+
+
+def model_config(seq_len):
+    m = _import()
+    return m.cfg.PretrainModelConfig(hidden=72, hidden_ff=144, feature_num=6, n_layers=1, n_heads=4, seq_len=seq_len)
+
+
+def instance_norm(x):
+    """(n, T, 6) -> per window and channel z-score, as their nn.InstanceNorm1d."""
+    return ((x - x.mean(1, keepdims=True)) / np.sqrt(x.var(1, keepdims=True) + 1e-5)).astype(np.float32)
+
+
+def pretrain(windows, seed, log=print):
+    """windows: (n, 6, T) unlabelled training windows. Returns the frozen encoder (MaskedModel4Pretrain)."""
+    m = _import()
+    t = windows.shape[-1]
+    key = hashlib.sha1(np.ascontiguousarray(windows, np.float32).tobytes()).hexdigest()[:16]
+    path = os.path.join(CACHE, f"encoder_{key}_seed{seed}_{PRETRAIN_STEPS}.pt")
+    encoder = m.models.MaskedModel4Pretrain(model_config(t))
+    if os.path.exists(path):
+        encoder.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+        return encoder.to(DEV).eval()
+
+    m.utils.set_seeds(seed)
+    torch.manual_seed(seed)
+    data = np.ascontiguousarray(windows.transpose(0, 2, 1), np.float64)  # (n, T, 6)
+    perms = [list(p) for p in __import__("itertools").permutations([0, 1, 2])]
+    data = np.concatenate([data[:, :, p + [i + 3 for i in p]] for p in perms])  # channel_aug
+    weak, strong = m.aug.DataTransform(data)
+    views = [torch.as_tensor(instance_norm(v), device=DEV) for v in (weak, strong)]
+    # their Preprocess4Mask, vectorised: span masks (their span_mask, max_gram 10, 15 % of the time steps) are drawn
+    # from a pool of POOL masks generated by their own function; with probability 0.8 the masked steps are zeroed
+    n_pred = max(1, int(round(t * 0.15)))
+    pool = torch.as_tensor(np.array([sorted(m.utils.span_mask(t, 10, goal_num_predict=n_pred)) for _ in range(POOL)]),
+                           device=DEV)
+
+    contrastive = m.Contrastive()
+    encoder, contrastive = encoder.to(DEV).train(), contrastive.to(DEV).train()
+    opt_e = torch.optim.Adam(encoder.parameters(), lr=LR)
+    opt_c = torch.optim.Adam(contrastive.parameters(), lr=LR)
+    mse = nn.MSELoss(reduction="none")
+    ntxent = m.loss.NTXentLoss(device=DEV, batch_size=BATCH)
+    gen = torch.Generator(device=DEV).manual_seed(seed)
+    rows = torch.arange(BATCH, device=DEV)[:, None]
+    rng = np.random.default_rng(seed)
+
+    def batch(view, idx):
+        x = view[idx]
+        pos = pool[torch.randint(len(pool), (BATCH,), device=DEV, generator=gen)]
+        seq = x[rows, pos]
+        zero = torch.rand(BATCH, device=DEV, generator=gen) < 0.8
+        masked = x.clone()
+        masked[rows, pos] = torch.where(zero[:, None, None], torch.zeros_like(seq), seq)
+        return masked, pos, seq
+
+    for step in range(PRETRAIN_STEPS):
+        idx = torch.as_tensor(rng.choice(len(data), BATCH, replace=False), device=DEV)
+        ms1, p1, s1 = batch(views[0], idx)
+        ms2, p2, s2 = batch(views[1], idx)
+        r1, rec1 = encoder(ms1, p1)
+        r2, rec2 = encoder(ms2, p2)
+        lm = (mse(rec1, s1).mean() + mse(rec2, s2).mean()) / 2
+        if step < PRETRAIN_STEPS // 2:
+            total = lm
+        else:
+            total = LAMBDA_MLM * lm + LAMBDA_CL * ntxent(contrastive(r1), contrastive(r2))
+        opt_e.zero_grad()
+        opt_c.zero_grad()
+        total.backward()
+        opt_e.step()
+        opt_c.step()
+        if (step + 1) % 4000 == 0:
+            log(f"  CrossHAR pretraining step {step + 1}/{PRETRAIN_STEPS}: loss {total.item():.4f}")
+    os.makedirs(CACHE, exist_ok=True)
+    torch.save(encoder.state_dict(), path)
+    return encoder.eval()
+
+
+@torch.no_grad()
+def embed(encoder, windows, batch=2048):
+    """(n, 6, T) -> (n, T, 72) per-time-step embeddings of the frozen encoder."""
+    x = instance_norm(np.ascontiguousarray(windows.transpose(0, 2, 1), np.float32))
+    encoder.output_embed = True
+    out = [encoder(torch.as_tensor(x[i:i + batch], device=DEV)).cpu() for i in range(0, len(x), batch)]
+    encoder.output_embed = False
+    return torch.cat(out).numpy()
+
+
+def classifier(n_classes):
+    m = _import()
+    return m.models.Transformer_ft(m.cfg.ClassifierModelConfig(), output_size=n_classes)

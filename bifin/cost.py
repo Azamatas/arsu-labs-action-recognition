@@ -9,7 +9,10 @@ from . import features
 
 
 def _feature_flops(name, t):
-    return sum(0 if n == 0 else 3 * t * (8 if n == 40 else 4) for n in features.SETS[name])
+    if name in features.INVARIANT:  # centring, 6 covariance products, magnitude, its mean and s.d.; 3 x 3 eigenvalues
+        return 3 * t + 12 * t + 6 * t + 3 * t + 200
+    trend = 3 * t if name.endswith("_trend") else 0  # two half-window sums per axis
+    return sum(0 if n == 0 else 3 * t * (8 if n == 40 else 4) for n in features.SETS[name]) + trend
 
 
 def head(cfg, channels, n_classes):

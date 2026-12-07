@@ -5,6 +5,10 @@ scikit-learn==1.9.0
 xgboost==3.4.1
 matplotlib==3.11.1
 torch==2.11.0
-keras==3.15.1
 
-ipykernel==7.3.0
+# pretrained baselines (baseline/pretrained.py, baseline/crosshar.py)
+chronos-forecasting==2.3.2
+einops==0.8.2
+
+# on-device latency on real phones (Qualcomm AI Hub)
+qai-hub==0.59.0

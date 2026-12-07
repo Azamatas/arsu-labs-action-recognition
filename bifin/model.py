@@ -9,6 +9,7 @@ and, during pretraining only, a linear layer emb -> the 3 imitation targets.
 Convolutions are cross-correlations aligned as Keras 'same' (left padding (K - 1) // 2), zero-padded or circular.
 Initialisation is Glorot-uniform with zero biases, as in the Keras implementation of the paper.
 """
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -38,8 +39,29 @@ class FIN(nn.Module):
         self.head = nn.Linear(emb, n_targets)
         glorot_(self)
 
+    def to_spectral(self, t, fft=False):
+        """Switch a trained circular FIN to its exact spectral form for windows of length t (bifin.spectral):
+        emb = ReLU(|DFT(z)|^2 L + c). The DFT is either a real FFT (fft=True, cheapest, CPU runtimes) or two matrix
+        products with cos / sin tables (fft=False), which every runtime and accelerator supports."""
+        from . import spectral
+
+        lmat, c = spectral.matrix(self, t)
+        angle = 2 * np.pi * np.outer(np.arange(t), np.arange(t // 2 + 1)) / t
+        buffers = [("lmat", lmat), ("lbias", c)] + ([] if fft else [("cos", np.cos(angle)), ("sin", np.sin(angle))])
+        for name, value in buffers:
+            self.register_buffer(name, torch.as_tensor(value, dtype=torch.float32, device=self.proj.weight.device))
+        self.use_fft = fft
+        return self
+
     def embed(self, x):
         """x: (n, T) single axes -> (n, emb)."""
+        if hasattr(self, "lmat"):  # spectral form (to_spectral), same output as the convolutions
+            z = zscore(x)
+            if self.use_fft:
+                power = torch.view_as_real(torch.fft.rfft(z, dim=-1)).pow(2).sum(-1)
+            else:
+                power = (z @ self.cos) ** 2 + (z @ self.sin) ** 2
+            return torch.relu(power @ self.lmat + self.lbias)
         h = zscore(x).unsqueeze(1)
         left = (self.kernel - 1) // 2
         h = F.pad(h, (left, self.kernel - 1 - left), mode="circular" if self.circular else "constant")

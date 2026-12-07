@@ -25,6 +25,13 @@ def tensors(*arrays):
 
 
 def adam(model, lr):
+    """Adam over the trainable parameters; a model with fin_lr_scale (a fine-tuned FIN) gets its FIN at lr x scale."""
+    scale = getattr(model, "fin_lr_scale", None)
+    if scale:
+        fin = {id(p) for p in model.fin.parameters()}
+        head = [p for p in model.parameters() if p.requires_grad and id(p) not in fin]
+        groups = [{"params": head, "lr": lr}, {"params": list(model.fin.parameters()), "lr": lr * scale}]
+        return torch.optim.Adam(groups, lr=lr, eps=1e-7)
     return torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr, eps=1e-7)
 
 

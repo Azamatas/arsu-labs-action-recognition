@@ -1,9 +1,6 @@
 """TinierHAR (Bian, Liu, Fortes Rey, Geissler, Lukowicz, "TinierHAR: Towards Ultra-Lightweight Deep Learning Models for
 Efficient Human Activity Recognition on Edge Devices", arXiv 2507.07949, 2025).
 
-Re-implemented in PyTorch from the paper and from reading the authors' code (github.com/zhaxidele/TinierHAR,
-models/TinierHAR.py, configs/model.yaml); the repository has no licence, so nothing is copied. Configuration of the
-paper (M = 4 filters, N = 16 GRU units):
   * input (batch, channels C, time T), treated as a 1 x T x C image
   * 2 + 4 residual blocks; each: depthwise convolution 5 x 1 along time (groups = input maps), pointwise 1 x 1,
     BatchNorm, ReLU, and in the first two blocks max pooling 2 x 1 along time; maps 1 -> M -> 2M -> 2M (x 4);

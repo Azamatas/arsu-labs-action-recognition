@@ -14,7 +14,7 @@ import torch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bifin import config, cost, features, model, spectral, targets  # noqa: E402
+from bifin import config, cost, deploy, features, model, spectral, targets  # noqa: E402
 from data_processing import daghar, motionsense, wisdm  # noqa: E402
 
 REFERENCE = {"wisdm": "eb0ccdd6680eb643", "motionsense": "4b3f1514597703a3", "temporal": "a5a25895aef00c7b",
@@ -60,6 +60,23 @@ def test_parameter_counts():
     m = model.build(config.BIFIN, 3, 6)
     assert cost.count(m) - cost.count(m.fin.head) == cost.conv_form(config.BIFIN, 3, 200, 6)[0] == 42566
     assert cost.conv_form(config.BITFIN, 6, 60, 6)[0] == 31686
+
+
+def test_deploy_matches_classifier():
+    # the phone module (torch features + spectral FIN) gives the same logits as the NumPy features + convolutions
+    x, _ = daghar.read("UCI", "test")
+    x = x[:400]
+    for name in ("acc7", "acc10", "acc7_trend", "acc10_gyro10"):
+        torch.manual_seed(0)
+        clf = model.build(config.preset("bitfin", features=name), 6, 6).eval()
+        assert np.allclose(features.compute(torch.as_tensor(x), name).numpy(), features.compute(x, name), atol=1e-4)
+        std = features.Standardiser(features.compute(x, name))
+        with torch.no_grad():
+            ref = clf(torch.as_tensor(x), torch.as_tensor(std(features.compute(x, name)))).numpy()
+            for spectral_form, fft in ((True, False), (True, True), (False, False)):
+                out = deploy.OnDevice(clf, std, name, 60, spectral_form, fft)(torch.as_tensor(x)).numpy()
+                assert np.abs(out - ref).max() / np.abs(ref).max() < 1e-5
+                assert (out.argmax(1) == ref.argmax(1)).all()
 
 
 if __name__ == "__main__":
